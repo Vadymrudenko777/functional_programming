@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .fg { stroke: #BE123C; }
+    @media (prefers-color-scheme: dark) {
+      .fg { stroke: #FB7185; }
+    }
+  </style>
+  <path class="fg" d="M9,5.5 C12.5,5.5 14,7.5 16,12.5 L23.5,26.5" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path class="fg" d="M15.2,14 L8.5,26.5" fill="none" stroke-width="2.8" stroke-linecap="round"/>
+</svg>
