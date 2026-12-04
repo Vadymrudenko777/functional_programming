@@ -1,22 +1,23 @@
 package runner.bots
 
 import runner.*
-import scala.util.Random
 
-/**
- * Жадібний бот-збирач монет (поки що на випадковій моделі моторики).
- * Студенти замінюють цю реалізацію на пошук найближчої монети в Лекції 3.
- */
 class GreedyBot(seed: Long = 101L) extends CyberBot:
-  private val rng = new Random(seed)
 
   override def name: String = "GreedyBot"
 
   override def decide(observation: Observation): Action =
-    val hero = observation.hero
-    val safeLateral = hero.lane match
-      case Lane.Left   => List(Action.KeepRunning, Action.Jump, Action.Duck, Action.MoveRight)
-      case Lane.Right  => List(Action.KeepRunning, Action.Jump, Action.Duck, Action.MoveLeft)
-      case Lane.Center => List(Action.KeepRunning, Action.Jump, Action.Duck, Action.MoveLeft, Action.MoveRight)
+    // спочатку прибираємо всі небезпечні дії
+    val safe = Physics.safeActions(observation)
+    safe match
+      case Nil => Action.KeepRunning
+      case _   => safe.maxBy(a => value(observation, a)) // серед безпечних - де більше монет
 
-    safeLateral(rng.nextInt(safeLateral.length))
+  // монети зараз важать більше, плюс трохи за монети на наступному кроці в тій же смузі
+  private def value(obs: Observation, action: Action): Int =
+    val (lane, stance) = Physics.nextState(obs.hero.lane, action)
+    val now  = obs.upcoming.headOption.map(s => Physics.coins(s, lane, stance)).getOrElse(0)
+    val next = obs.upcoming.drop(1).headOption
+      .map(s => Height.values.toList.flatMap(h => s.coinAt(lane, h)).sum)
+      .getOrElse(0)
+    now * 10 + next
